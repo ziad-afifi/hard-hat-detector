@@ -1,0 +1,19 @@
+[project]
+name = "hard-hat-detector"
+version = "0.1.0"
+description = "Construction site hard-hat safety object detection pipeline using Ultralytics YOLO11 (n/s) and Gradio."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "ultralytics>=8.3.0",
+    "roboflow>=1.1.45",
+    "gradio>=4.44.0",
+    "opencv-python-headless>=4.9.0",
+    "matplotlib>=3.8.0",
+    "pandas>=2.1.0",
+    "pyyaml>=6.0.1",
+    "python-dotenv>=1.0.1",
+]
+
+[tool.uv]
+package = false

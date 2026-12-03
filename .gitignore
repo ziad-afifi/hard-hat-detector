@@ -1,0 +1,29 @@
+# Secrets & local environment
+.env
+.env.local
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Dataset, training outputs, and large weights (kept local per project guidelines)
+data/*
+!data/.gitkeep
+
+runs/*
+!runs/.gitkeep
+
+models/*
+!models/.gitkeep
+*.pt
+*.onnx
+*.engine
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
