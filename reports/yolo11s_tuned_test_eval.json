@@ -1,0 +1,51 @@
+{
+  "experiment": "yolo11s_tuned",
+  "weights": "/kaggle/working/hard-hat-detector/models/yolo11s_tuned_best.pt",
+  "split": "test",
+  "overall": {
+    "mAP50": 0.6473,
+    "mAP50_95": 0.4348,
+    "precision": 0.958,
+    "recall": 0.6122,
+    "meets_map50_target": false,
+    "meets_map50_95_target": false
+  },
+  "per_class": [
+    {
+      "class_id": 0,
+      "class_name": "head",
+      "precision": 0.9216,
+      "recall": 0.9108,
+      "mAP50": 0.9495,
+      "mAP50_95": 0.6366
+    },
+    {
+      "class_id": 1,
+      "class_name": "helmet",
+      "precision": 0.9524,
+      "recall": 0.9259,
+      "mAP50": 0.9668,
+      "mAP50_95": 0.6547
+    },
+    {
+      "class_id": 2,
+      "class_name": "person",
+      "precision": 1.0,
+      "recall": 0.0,
+      "mAP50": 0.0257,
+      "mAP50_95": 0.0131
+    }
+  ],
+  "fps_benchmark": {
+    "gpu": {
+      "device": "cuda:0",
+      "fps": 55.04,
+      "ms_per_img": 18.17
+    },
+    "cpu": {
+      "device": "cpu",
+      "fps": 5.25,
+      "ms_per_img": 190.6
+    }
+  }
+}
