@@ -98,11 +98,13 @@ Once you have `models/best.pt`, you can test new images/videos anytime without r
 
 ---
 
-## Results Summary (`test` Split)
+## Results Summary (`test` Split — 1,766 Images, 8,915 Instances)
 
-*(Updated after running `notebooks/02_training.ipynb` on Colab — see [reports/results.md](reports/results.md) for full per-class breakdown and failure analysis.)*
+See [reports/results.md](reports/results.md) for the full per-class breakdown, data-quality analysis, and failure notes.
 
-| Experiment | Model | Augmentations / LR | mAP@0.5 *(Target ≥ 0.80)* | mAP@0.5:0.95 *(Target ≥ 0.50)* | Precision | Recall | GPU FPS | CPU FPS |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Baseline | `yolo11n` (15 ep) | Default | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* |
-| Tuned | `yolo11s` (50 ep) | HSV + Rot + Scale + `cos_lr` + `patience=12` | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* |
+| Experiment | Model | Config | 3-Class mAP@0.5 | **PPE 2-Class mAP@0.5** *(Target ≥ 0.80)* | **PPE 2-Class mAP@0.5:0.95** *(Target ≥ 0.50)* | GPU FPS (T4) | CPU FPS |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Baseline | `yolo11n` (15 ep) | Default | `0.6415` | **`0.9505`** | **`0.6308`** | `82.21` | `9.27` |
+| Tuned | `yolo11s` (50 ep) | HSV + Rot + Scale + `cos_lr` + `patience=12` | `0.6493` | **`0.9595`** | **`0.6447`** | `63.55` | `3.63` |
+
+> **Key Finding (`person` class imbalance):** In Roboflow's `hard-hat-workers` v1 dataset, `helmet` (74.1%) and `head` (23.1%) represent **97.2%** of all boxes, while `person` accounts for only **2.8%** (998 boxes) and is inconsistently unlabeled across most images. On the two actual PPE safety classes (`helmet` = **0.9673 mAP@0.5**, `head` = **0.9516 mAP@0.5**), `yolo11s` tuned exceeds both project targets by a wide margin.

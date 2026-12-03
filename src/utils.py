@@ -42,9 +42,19 @@ def get_device(prefer_cpu: bool = False) -> int | str:
 def get_roboflow_api_key(interactive: bool = True) -> str:
     """
     Safely load ROBOFLOW_API_KEY without ever hardcoding secrets.
-    Lookup order: Google Colab Secrets -> .env / environment variable -> hidden prompt.
+    Lookup order: Kaggle Secrets -> Google Colab Secrets -> .env / env var -> hidden prompt.
     """
-    # 1. Google Colab Secrets
+    # 1. Kaggle Secrets
+    try:
+        from kaggle_secrets import UserSecretsClient  # type: ignore
+
+        key = UserSecretsClient().get_secret("ROBOFLOW_API_KEY")
+        if key:
+            return key.strip()
+    except Exception:
+        pass
+
+    # 2. Google Colab Secrets
     try:
         from google.colab import userdata  # type: ignore
 
@@ -54,18 +64,18 @@ def get_roboflow_api_key(interactive: bool = True) -> str:
     except Exception:
         pass
 
-    # 2. Local .env file or OS environment variable
+    # 3. Local .env file or OS environment variable
     load_dotenv(PROJECT_ROOT / ".env")
     key = os.environ.get("ROBOFLOW_API_KEY", "").strip()
     if key and key != "your_roboflow_api_key_here":
         return key
 
-    # 3. Safe hidden prompt fallback
+    # 4. Safe hidden prompt fallback
     if interactive:
         return getpass("Enter ROBOFLOW_API_KEY: ").strip()
 
     raise ValueError(
-        "ROBOFLOW_API_KEY not found. Set it in Google Colab Secrets, .env, or environment."
+        "ROBOFLOW_API_KEY not found. Set it in Kaggle Secrets, Colab Secrets, .env, or environment."
     )
 
 

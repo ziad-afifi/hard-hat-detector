@@ -36,6 +36,7 @@ def train_model(
     patience: int | None = None,
     run_name: str | None = None,
     set_as_default: bool = True,
+    backup_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """Train a YOLO11 model with a reproducible preset and export best weights + plots."""
     if mode not in TRAIN_PRESETS:
@@ -77,6 +78,26 @@ def train_model(
     print(f"  Hyperparams  : {cfg}")
 
     model = YOLO(model_weights)
+
+    # Disconnect-proof callback: sync best.pt to backup_dir (e.g., Google Drive) every time it improves
+    backup_path = Path(backup_dir).resolve() if backup_dir else None
+    if backup_path is not None:
+        backup_path.mkdir(parents=True, exist_ok=True)
+        last_mtime = {"t": 0.0}
+
+        def _sync_best_checkpoint(trainer: Any) -> None:
+            best_file = Path(trainer.best)
+            if best_file.is_file():
+                mtime = best_file.stat().st_mtime
+                if mtime > last_mtime["t"]:
+                    last_mtime["t"] = mtime
+                    shutil.copy2(best_file, backup_path / f"{exp_name}_best.pt")
+                    if set_as_default:
+                        shutil.copy2(best_file, backup_path / "best.pt")
+
+        model.add_callback("on_fit_epoch_end", _sync_best_checkpoint)
+        print(f"  Auto-backup  : {backup_path} (synced via on_fit_epoch_end callback)")
+
     train_results = model.train(
         data=str(data_path),
         device=device,
@@ -108,6 +129,8 @@ def train_model(
         src_plot = run_dir / plot_name
         if src_plot.is_file():
             shutil.copy2(src_plot, ASSETS_DIR / f"{exp_name}_{plot_name}")
+            if backup_path is not None:
+                shutil.copy2(src_plot, backup_path / f"{exp_name}_{plot_name}")
 
     summary = {
         "experiment": exp_name,
@@ -147,6 +170,11 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Do not overwrite models/best.pt with this run's checkpoint.",
     )
+    parser.add_argument(
+        "--backup-dir",
+        default=None,
+        help="Optional persistent folder (e.g., Google Drive) synced on every best.pt update.",
+    )
     return parser.parse_args()
 
 
@@ -162,4 +190,5 @@ if __name__ == "__main__":
         patience=args.patience,
         run_name=args.name,
         set_as_default=not args.no_default,
+        backup_dir=args.backup_dir,
     )
