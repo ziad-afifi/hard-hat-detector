@@ -40,10 +40,11 @@ def download_dataset(
     validate splits/labels, and emit a clean absolute-path data_clean.yaml.
     """
     dest = Path(output_dir).resolve()
-    dest.mkdir(parents=True, exist_ok=True)
 
-    # Reuse existing local download unless --force is passed
-    existing_yaml, existing_splits = find_yolo_dataset_info(dest)
+    # Reuse existing local download only if valid YOLO splits & data.yaml already exist
+    existing_yaml, existing_splits = (
+        find_yolo_dataset_info(dest) if dest.is_dir() else (None, {})
+    )
     if existing_yaml and existing_splits and not force:
         print(f"Dataset already present at: {dest}")
     else:
@@ -51,12 +52,28 @@ def download_dataset(
         rf = Roboflow(api_key=api_key)
         project = rf.workspace(workspace).project(project_name)
         print(f"Downloading {workspace}/{project_name} (v{version}, format={export_format})...")
-        dataset = project.version(version).download(export_format, location=str(dest))
+        # overwrite=True is required so Roboflow does not skip when dest already exists
+        dataset = project.version(version).download(
+            export_format, location=str(dest), overwrite=True
+        )
         print(f"Downloaded to: {dataset.location}")
+
+        # Fallback to 'yolov8' export if 'yolov11' returned an empty folder (identical YOLO format)
+        raw_yaml, splits = find_yolo_dataset_info(dest)
+        if (not raw_yaml or not splits) and export_format == "yolov11":
+            print("Retrying download with 'yolov8' format (identical YOLO txt + data.yaml layout)...")
+            dataset = project.version(version).download(
+                "yolov8", location=str(dest), overwrite=True
+            )
+            print(f"Downloaded to: {dataset.location}")
 
     raw_yaml, splits = find_yolo_dataset_info(dest)
     if not raw_yaml or not splits:
-        raise RuntimeError(f"Could not locate YOLO splits or data.yaml inside {dest}")
+        contents = [p.name for p in dest.iterdir()] if dest.is_dir() else []
+        raise RuntimeError(
+            f"Could not locate YOLO splits or data.yaml inside {dest}. "
+            f"Directory contents: {contents}"
+        )
 
     class_names = load_class_names(raw_yaml)
     clean_yaml = write_clean_data_yaml(splits, class_names, dest / "data_clean.yaml")
