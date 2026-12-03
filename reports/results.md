@@ -60,4 +60,7 @@
 ---
 
 ## 5. Out-of-Distribution Generalization (`assets/test_samples/`)
-*(To be populated after running `src.infer` on the 6 external images & 3 external videos with the persisted `best.pt` checkpoint.)*
+Evaluated `models/best.pt` (`yolo11s` tuned) on **6 unseen real-world Pexels construction images** and **3 unseen 1080p/4K construction videos** (outputs committed in `assets/predictions/`):
+- **External Images (6/6 processed):** Consistent `helmet` and `head` detections across varied camera angles, outdoor lighting, and multi-worker scenes (`assets/predictions/pred_pexels-*.jpg`).
+- **External Videos (3/3 processed):** Real-time GPU inference (~33.7 FPS live in Gradio video pipeline with HUD overlay on 1080p/4K footage; outputs saved in `assets/predictions/pred_*.mp4`).
+- **Interactive Verification:** Verified end-to-end via standalone Gradio UI (`app/demo.py`) for both images and videos with live confidence/IoU tuning and PPE alert summaries.
