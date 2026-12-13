@@ -6,6 +6,14 @@ Real-time construction-site PPE safety detector built with **Ultralytics YOLO11 
 
 ---
 
+## Project Vision
+
+This project is the beginning of a complete safety system for work sites. This first part monitors hard hats, safety clothing and similar protective equipment, so a site can tell at a glance whether people are protected.
+
+## License
+
+Released under the MIT License. See [LICENSE](LICENSE).
+
 ## Project Structure
 
 ```text
